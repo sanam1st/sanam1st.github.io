@@ -125,6 +125,19 @@ footer{padding:30px 0 50px;display:flex;justify-content:space-between;flex-wrap:
 .dv{font-family:'Noto Serif Devanagari',var(--serif)}
 .sky{display:block;width:100%;height:340px;background:#171512;border:1px solid var(--line);touch-action:none;cursor:crosshair}
 @media (max-width:640px){.sky{height:280px}}
+.ch{display:inline-block;transition:font-variation-settings .3s ease}
+.fig{transition:transform .25s ease;will-change:transform}
+.cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid var(--accent);border-radius:50%;pointer-events:none;z-index:70;opacity:0;transition:opacity .3s ease,width .25s ease,height .25s ease,margin .25s ease}
+.cur.on{opacity:.8}
+.cur.big{width:64px;height:64px;margin:-32px 0 0 -32px}
+.band{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 0;margin:6px 0;background:var(--paper)}
+.track{display:flex;width:max-content;animation:mq 42s linear infinite}
+.track span{white-space:pre;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.band:hover .track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
+.mm{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:-70px;color:var(--accent);z-index:80;pointer-events:none;transition:left 3.6s cubic-bezier(.45,.05,.55,.95)}
+.mm::after{content:"";position:absolute;right:58px;top:14px;width:100vw;border-top:1px dashed var(--accent);opacity:.5}
 .greet{font-style:italic;font-weight:300;font-size:clamp(18px,2.6vw,22px);color:var(--accent);margin-bottom:14px}
 .greet b{font-style:normal;font-weight:500}
 .lock{overflow:hidden}
@@ -226,6 +239,8 @@ footer{padding:30px 0 50px;display:flex;justify-content:space-between;flex-wrap:
       </article>
     </section>
 
+    <div class="band" aria-hidden="true"><div class="track"><span>ESP32  ·  Micromouse  ·  RSSI  ·  Patch antenna  ·  Kalman filter  ·  OpenSCAD  ·  Arduino  ·  C++  ·  3D printing  ·  Robotics  ·  </span><span>ESP32  ·  Micromouse  ·  RSSI  ·  Patch antenna  ·  Kalman filter  ·  OpenSCAD  ·  Arduino  ·  C++  ·  3D printing  ·  Robotics  ·  </span></div></div>
+
     <section id="play">
       <div class="mono rv">§ 02 — Play</div>
       <h2 class="rv">Look <em>up</em></h2>
@@ -266,11 +281,11 @@ footer{padding:30px 0 50px;display:flex;justify-content:space-between;flex-wrap:
       <div class="mono rv">§ 05 — Contact</div>
       <h2 class="rv">Say <em>hello</em></h2>
       <a class="big rv" href="mailto:sanamchunara665@gmail.com">sanamchunara665@gmail.com</a>
-      <div class="row mono rv"><a href="https://github.com/sanam1st" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/sanam-chunara-2991772b1/" target="_blank" rel="noopener">LinkedIn</a><a href="https://instagram.com/sanem_0523" target="_blank" rel="noopener">Instagram</a></div>
+      <div class="row mono rv"><a href="https://github.com/sanam1st" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/sanam-chunara-2991772b1/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/sanam_0523/" target="_blank" rel="noopener">Instagram</a></div>
     </section>
   </main>
 
-  <footer class="mono"><span>Designed &amp; built by Sanam Chunara</span><span>Kathmandu <b id="kt"></b> · always tinkering</span></footer>
+  <footer class="mono"><span>Designed &amp; built by Sanam Chunara</span><span>Kathmandu <b id="kt"></b> · always tinkering · psst, try typing “mouse”</span></footer>
 </div>
 
 <script>
@@ -371,6 +386,36 @@ footer{padding:30px 0 50px;display:flex;justify-content:space-between;flex-wrap:
     lab.addEventListener('pointerup',function(){drag=false});
     jig();if(!RM)setInterval(jig,140);
   }
+  var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(fine&&!RM){
+    var cu=document.createElement('div');cu.className='cur';document.body.appendChild(cu);
+    var ux=0,uy=0,tx=0,ty=0,seen=false;
+    document.addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;if(!seen){seen=true;ux=tx;uy=ty;cu.classList.add('on')}cu.classList.toggle('big',!!(e.target.closest&&e.target.closest('a,button,.proj,.card,canvas')))});
+    document.documentElement.addEventListener('mouseleave',function(){cu.classList.remove('on');seen=false});
+    (function f(){ux+=(tx-ux)*.18;uy+=(ty-uy)*.18;cu.style.transform='translate('+ux+'px,'+uy+'px)';requestAnimationFrame(f)})();
+  }
+  var h1=document.querySelector('h1'),chs=[];
+  if(h1&&!RM){
+    h1.setAttribute('aria-label','Sanam Chunara');
+    (function split(n){[].slice.call(n.childNodes).forEach(function(c){if(c.nodeType===3){var fr=document.createDocumentFragment();c.textContent.split('').forEach(function(ch){var s=document.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.textContent=ch;fr.appendChild(s);chs.push(s)});n.replaceChild(fr,c)}else if(c.nodeType===1&&c.tagName!=='BR')split(c)})})(h1);
+    var tk=false,hx=-1e4,hy=-1e4;
+    document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;hx=e.clientX;hy=e.clientY;if(!tk){tk=true;requestAnimationFrame(function(){tk=false;chs.forEach(function(s){var r=s.getBoundingClientRect(),d=Math.hypot(hx-(r.left+r.width/2),hy-(r.top+r.height/2));s.style.setProperty('font-variation-settings',"'wght' "+Math.round(300+230*Math.max(0,1-d/180)))})})}});
+  }
+  document.querySelectorAll('.fig').forEach(function(f){
+    f.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse'||RM)return;var r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;f.style.transform='perspective(500px) rotateY('+(x*14)+'deg) rotateX('+(-y*14)+'deg)'});
+    f.addEventListener('pointerleave',function(){f.style.transform=''});
+  });
+  var kb='';
+  document.addEventListener('keydown',function(e){
+    if(!e.key||e.key.length!==1)return;
+    kb=(kb+e.key.toLowerCase()).slice(-5);
+    if(kb==='mouse'){kb='';var m=document.createElement('div');m.className='mm';
+      m.innerHTML='<svg viewBox="0 0 60 30" width="60" height="30"><rect x="6" y="5" width="42" height="18" rx="5" fill="currentColor"/><circle cx="16" cy="25" r="4" fill="var(--ink)"/><circle cx="38" cy="25" r="4" fill="var(--ink)"/><circle cx="50" cy="12" r="2" fill="var(--bg)"/><circle cx="50" cy="17" r="2" fill="var(--bg)"/></svg>';
+      document.body.appendChild(m);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){m.style.left='calc(100vw + 70px)'})});
+      setTimeout(function(){m.remove()},4000);
+    }
+  });
   var root=document.documentElement;
   document.getElementById('theme').addEventListener('click',function(){
     var dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
